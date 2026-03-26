@@ -1,0 +1,138 @@
+---
+title: "DS2 HW3"
+author: "Chris Jones"
+format: html
+execute:
+  message: false
+  warning: false
+  echo: true
+---
+
+The `babynames` dataset in the `babynames` packages contains all births in the U.S. from 1880 to 2015 in which there were at least 5 births of that *sex-name* dyad in that year. (A "dyad" is a combination of two variables, "triad" is three, etc.)
+
+Create a dataset called `babynames_total` that totals `births` across all years. (Note: The case in the new dataset should be `sex` and `name`, which means that each of these dyads should appear only once in the dataset.)
+
+Use this dataset to calculate what is asked below:
+
+```{r}
+library(tidyverse)
+library(babynames)
+
+babynames_total <- babynames %>%
+  group_by(sex, name) %>%
+  summarise(total_births = sum(n), .groups = "drop")
+```
+
+## 1) 10 most popular names
+
+```{r}
+babynames_total %>%
+  group_by(name) %>%
+  summarise(total_births = sum(total_births)) %>%
+  arrange(desc(total_births)) %>%
+  slice_head(n = 10)
+```
+
+## 2) Least popular names
+
+a.  What is the smallest value of `births` in the dataset?
+
+    ```{r}
+    min(babynames_total$total_births)
+    ```
+
+b.  How many *sex-name* have that many births?
+
+    ```{r}
+    babynames_total %>%
+      filter(total_births == min(total_births)) %>%
+      nrow()
+    ```
+
+c.  Based on the way the data were assembled, explain why there are so many.
+
+    a.  Because babynames only includes names with at least 5 births per year, many names appear only once in one year, giving them a total of exactly 5 births across all years.
+
+## 3) 10 most popular [boys']{.underline} names that end in a vowel
+
+```{r}
+babynames_total %>%
+  filter(sex == "M", str_detect(name, "[aeiouAEIOU]$")) %>%
+  arrange(desc(total_births)) %>%
+  slice_head(n = 10)
+```
+
+## 4) 10 most popular [girls']{.underline} names with joe/jo suffix
+
+Find the 10 most popular girls' names that end in "joe" or "jo", excluding the names "Joe", and "Jo". For this, problem, you should include all spellings, whether or not they are capitalized (so, for example, "Mary Jo" counts as ending in "jo")
+
+```{r}
+babynames_total %>%
+  filter(
+    sex == "F",
+    str_detect(tolower(name), "(jo|joe)$"),
+    !tolower(name) %in% c("jo", "joe")
+  ) %>%
+  arrange(desc(total_births)) %>%
+  slice_head(n = 10)
+```
+
+## 5) Allnameslikethis
+
+Did we need to worry about case in the last problem? To answer this, verify the following:
+
+a.  There are no spaces in any names
+
+    ```{r}
+    babynames %>%
+      filter(str_detect(name, " ")) %>%
+      nrow()
+    ```
+
+b.  The first letter is always capitalized
+
+    ```{r}
+    babynames %>%
+      filter(str_sub(name, 1, 1) != str_to_upper(str_sub(name, 1, 1))) %>%
+      nrow()
+    ```
+
+c.  No other letters are capitalized
+
+    ```{r}
+    babynames %>%
+      filter(str_detect(str_sub(name, 2), "[A-Z]")) %>%
+      nrow()
+    ```
+
+#### The problems below are optional, since they are not working with text, but I thought they provided an interesting challenge.
+
+## 6) Closest to the average (optional)
+
+Calculate the average number of births by *sex-name*. Which *sex-name* is closest to that number? Do this algorithmically in one pipeline, meaning no saving any objects and no typing in the average yourself.
+
+```{r}
+babynames_total %>%
+  mutate(avg = mean(total_births),
+         diff = abs(total_births - avg)) %>%
+  arrange(diff) %>%
+  slice(1)
+```
+
+## 7) 10 most commmon cross-sex names (optional)
+
+Show the most common names that are given both to males and to females. You will have to make a decision about how to quantify this - I recommend not looking just at total births (male + female).
+
+```{r}
+babynames_total %>%
+  group_by(name) %>%
+  filter(n_distinct(sex) == 2) %>%
+  summarise(
+    male = sum(total_births[sex == "M"]),
+    female = sum(total_births[sex == "F"]),
+    min_births = min(male, female),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(min_births)) %>%
+  slice_head(n = 10)
+```
