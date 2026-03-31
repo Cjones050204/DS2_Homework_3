@@ -25,6 +25,8 @@ babynames_total <- babynames %>%
 
 ## 1) 10 most popular names
 
+Reviewer Suggestion: This looks great, would love to just demonstrate that this is most popular names of all time, not just a certain year or two. 
+
 ```{r}
 babynames_total %>%
   group_by(name) %>%
@@ -52,6 +54,8 @@ b.  How many *sex-name* have that many births?
 c.  Based on the way the data were assembled, explain why there are so many.
 
     a.  Because babynames only includes names with at least 5 births per year, many names appear only once in one year, giving them a total of exactly 5 births across all years.
+    
+Reviewer suggestion: This makes a lot of sense. I like your explanation here. 
 
 ## 3) 10 most popular [boys']{.underline} names that end in a vowel
 
@@ -77,6 +81,8 @@ babynames_total %>%
   slice_head(n = 10)
 ```
 
+Reviewer Suggestion: Perhaps more explanation of the top names, instead of just printing it out. 
+
 ## 5) Allnameslikethis
 
 Did we need to worry about case in the last problem? To answer this, verify the following:
@@ -88,6 +94,16 @@ a.  There are no spaces in any names
       filter(str_detect(name, " ")) %>%
       nrow()
     ```
+
+    This is a great way to handle printing each but in theory if you wanted to be more descriptive, you could provide more detail like this:
+
+```{r}
+# [Reviewer suggestion: Maybe add context to the output so the reader 
+# doesn't have to guess what the number means:]
+babynames %>%
+  filter(str_detect(name, " ")) %>%
+  summarise(names_with_spaces = n())
+```
 
 b.  The first letter is always capitalized
 
